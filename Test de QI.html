@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test de QI</title>
+<meta name="claude:search" content="Test de QI en français de 15 questions de difficulté croissante : suites numériques, analogies, logique, raisonnement spatial. Donne un score et une estimation indicative de QI. Pas un test clinique.">
+<style>
+:root{--bg:#eef6f3;--card:#fff;--ink:#12252b;--sub:#53706f;--main:#0f8b8d;--ok:#17a263;--ko:#e5484d;--line:#cfe3de;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1b1f;--card:#15292e;--ink:#e8f4f1;--sub:#93b3af;--main:#3fc1c3;--line:#264248;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1b1f;--card:#15292e;--ink:#e8f4f1;--sub:#93b3af;--main:#3fc1c3;--line:#264248;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Verdana,system-ui,sans-serif;display:flex;justify-content:center;padding:20px 16px 40px}
+main{width:100%;max-width:520px}
+h1{font-size:1.8rem;margin:8px 0 6px;line-height:1.15}
+p{color:var(--sub);line-height:1.5}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--main);width:0;transition:width .3s}
+.q{font-size:1.15rem;font-weight:700;margin:14px 0;line-height:1.4}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;background:transparent;border:2px solid var(--line);border-radius:12px;padding:13px 14px;margin-top:10px;font-size:1rem}
+.opt:hover:not(:disabled){border-color:var(--main)}
+.opt.ok{border-color:var(--ok);background:rgba(23,162,99,.15)}
+.opt.ko{border-color:var(--ko);background:rgba(229,72,77,.15)}
+.opt:focus-visible,.go:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.go{background:var(--main);color:#fff;border:0;border-radius:12px;padding:13px 20px;font-weight:700;font-size:1rem;margin-top:16px;width:100%}
+:root:not([data-theme="light"]) .go{color:#06191c}
+.exp{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg);font-size:.92rem;line-height:1.45}
+.score{font-size:3.4rem;font-weight:800;color:var(--main);margin:4px 0}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:10px}
+.rev{border-top:1px solid var(--line);padding:10px 0;font-size:.9rem}
+.small{font-size:.82rem}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+<h1>Test de QI</h1>
+<p>15 questions de difficulté croissante : suites, analogies, logique, raisonnement spatial. Réfléchis bien, il n’y a qu’une seule bonne réponse. À la fin, tu auras ton score et une estimation de QI.</p>
+<p class="small">Ce test est fait pour s’amuser entre amis. Ce n’est pas un test clinique étalonné : le QI affiché est une estimation indicative.</p>
+<div class="card">
+<label for="name">Ton prénom</label>
+<input id="name" maxlength="30" autocomplete="off" placeholder="Ex : Karim">
+<button class="go" id="start">Commencer</button>
+</div>
+</section>
+<section id="game" class="hide">
+<div class="bar"><i id="prog"></i></div>
+<div class="card">
+<p id="count" style="margin:0"></p>
+<div class="q" id="q"></div>
+<div id="opts"></div>
+<div class="exp hide" id="exp"></div>
+<button class="go hide" id="next">Suivant</button>
+</div>
+</section>
+<section id="end" class="hide">
+<div class="card" style="text-align:center">
+<p id="who" style="margin:0"></p>
+<div class="score" id="sc"></div>
+<p id="iq" style="font-size:1.2rem;color:var(--ink);font-weight:700;margin:0"></p>
+<p id="msg"></p>
+<p>Envoie ceci à celui qui fait le classement : <strong id="share"></strong></p>
+<p class="small">QI estimé = indicatif, pas un résultat clinique.</p>
+</div>
+<div class="card" id="review"></div>
+</section>
+</main>
+<script>
+// [question, [bonne réponse, ...autres], explication]
+const Q=[
+["Complète la suite : 3, 6, 12, 24, ?",["48","36","42","30"],"Chaque nombre est le double du précédent : 24 × 2 = 48."],
+["Complète la suite : 1, 4, 9, 16, 25, ?",["36","30","35","49"],"Ce sont les carrés : 1², 2², 3², 4², 5², puis 6² = 36."],
+["Quel mot complète l’analogie ? Chaud est à froid comme grand est à ...",["petit","large","haut","long"],"Chaud et froid sont des contraires, comme grand et petit."],
+["Complète la suite : 2, 3, 5, 8, 12, ?",["17","16","18","15"],"On ajoute +1, +2, +3, +4, puis +5 : 12 + 5 = 17."],
+["Quel est l’intrus : 2, 3, 5, 9, 11 ?",["9","2","5","11"],"Tous sont des nombres premiers sauf 9 (3 × 3)."],
+["Tous les Bloops sont des Razzies. Tous les Razzies sont des Lazzies. Que peut-on conclure avec certitude ?",["Tous les Bloops sont des Lazzies","Tous les Lazzies sont des Bloops","Aucun Bloop n’est un Lazzie","Certains Lazzies ne sont pas des Razzies"],"Bloops ⊂ Razzies ⊂ Lazzies, donc tous les Bloops sont des Lazzies. L’inverse n’est pas garanti."],
+["Complète la suite de lettres : B, E, H, K, ?",["N","M","O","L"],"On avance de 3 lettres à chaque fois : K + 3 = N."],
+["Complète la suite : 4, 9, 19, 39, ?",["79","78","59","69"],"On double puis on ajoute 1 : 39 × 2 + 1 = 79."],
+["Alice est plus grande que Bob. Bob est plus grand que Chloé. David est plus petit que Chloé mais plus grand que Emma. Qui est la deuxième plus petite ?",["David","Chloé","Emma","Bob"],"Ordre du plus grand au plus petit : Alice, Bob, Chloé, David, Emma. La deuxième plus petite est David."],
+["Une horloge sonne 6 coups en 5 secondes. Combien de temps met-elle pour sonner 11 coups ?",["10 secondes","11 secondes","9 secondes","12 secondes"],"6 coups = 5 intervalles, soit 1 seconde par intervalle. 11 coups = 10 intervalles = 10 secondes."],
+["Complète la suite : 7, 10, 8, 11, 9, 12, ?",["10","13","11","9"],"Deux suites entrelacées : 7, 8, 9, 10 et 10, 11, 12. La suivante est 10."],
+["Un cube est peint en rouge puis découpé en 27 petits cubes identiques (3 × 3 × 3). Combien de petits cubes ont exactement 2 faces rouges ?",["12","8","6","24"],"Ce sont les petits cubes du milieu de chaque arête du grand cube : il y a 12 arêtes, donc 12 cubes."],
+["Dans une course, tu doubles le deuxième. Quelle est ta position maintenant ?",["Deuxième","Premier","Troisième","Impossible à savoir"],"Tu prends la place du deuxième : tu es deuxième, pas premier."],
+["Complète la suite : 1, 2, 6, 24, 120, ?",["720","240","600","480"],"Ce sont les factorielles : 1, 2, 6, 24, 120, puis 6! = 720."],
+["Trois interrupteurs sont dans une pièce fermée, un seul commande une lampe dans une autre pièce. Tu ne peux entrer qu’une seule fois dans la pièce de la lampe. Quelle astuce permet de trouver le bon interrupteur ?",["Allumer le 1 un moment, l’éteindre, allumer le 2, puis entrer : lampe allumée = 2, éteinte et chaude = 1, éteinte et froide = 3","Allumer les trois et regarder la lampe","Essayer au hasard","C’est impossible avec une seule visite"],"La chaleur de l’ampoule donne une information en plus : allumée = interrupteur 2, éteinte mais chaude = interrupteur 1, éteinte et froide = interrupteur 3."]
+];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let i=0,score=0,picks=[],name="",cur=[];
+$("start").onclick=()=>{name=$("name").value.trim()||"Joueur";$("home").classList.add("hide");$("game").classList.remove("hide");show()};
+function show(){
+const q=Q[i];cur=shuffle(q[1]);
+$("count").textContent="Question "+(i+1)+" sur "+Q.length;$("prog").style.width=(i/Q.length*100)+"%";
+$("q").textContent=q[0];$("exp").classList.add("hide");$("next").classList.add("hide");$("opts").innerHTML="";
+cur.forEach(t=>{const b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=()=>pick(t);$("opts").appendChild(b)});
+}
+function pick(t){
+const q=Q[i],good=q[1][0];if(t===good)score++;picks.push(t);
+[...$("opts").children].forEach(b=>{b.disabled=true;if(b.textContent===good)b.classList.add("ok");else if(b.textContent===t)b.classList.add("ko")});
+$("exp").textContent=(t===good?"Bonne réponse. ":"Raté. ")+q[2];$("exp").classList.remove("hide");
+$("next").textContent=i===Q.length-1?"Voir mon score":"Suivant";$("next").classList.remove("hide");
+}
+$("next").onclick=()=>{i++;if(i<Q.length)show();else finish()};
+function finish(){
+$("game").classList.add("hide");$("end").classList.remove("hide");
+const iq=Math.round(70+score/Q.length*60);
+$("who").textContent=name;$("sc").textContent=score+" / "+Q.length;
+$("iq").textContent="QI estimé : "+iq;
+$("msg").textContent=iq>=125?"Niveau très élevé.":iq>=110?"Au-dessus de la moyenne.":iq>=90?"Dans la moyenne.":"Pas ton jour, ça arrive.";
+$("share").textContent=name+" "+score+"/"+Q.length;
+$("review").innerHTML="<strong>Correction</strong>"+Q.map((q,n)=>"<div class='rev'>"+(picks[n]===q[1][0]?"✅":"❌")+" "+q[0]+"<br><span style='color:var(--sub)'>Réponse : "+q[1][0]+"</span></div>").join("");
+}
+</script>
+</body>
+</html>
